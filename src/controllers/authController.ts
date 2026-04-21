@@ -5,31 +5,31 @@ import { User } from "../models/User";
 
 export const register = async (req: Request, res: Response) => {
   try {
-    // 1. Récupérer les données du body
+    // Récupérer les données du body
     const { name, email, password } = req.body;
 
-    // 2. Vérifier si l'email existe déjà
+    // Vérifier si l'email existe déjà
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({ message: "Email déjà utilisé" });
     }
 
-    // 3. Hasher le password
+    // Hasher le password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // 4. Créer l'utilisateur
+    // Créer l'utilisateur
     const user = await User.create({
       name,
       email,
       password: hashedPassword,
     });
 
-    // 5. Générer le token JWT
+    // Générer le token JWT
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET as string, {
       expiresIn: "7d",
     });
 
-    // 6. Retourner le token + user
+    // Retourner le token + user
     res.status(201).json({ token, user });
   } catch (error) {
     res.status(500).json({ message: "Erreur serveur" });
